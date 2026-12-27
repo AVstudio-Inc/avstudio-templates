@@ -27,14 +27,14 @@
         "large"
       ],
       "repository": "AVstudio-Inc/ambient-smart-home-template",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minExtensionVersion": "27.0.74",
-      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/",
-      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/gallery.json",
-      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/thumbnail.webp",
-      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.0/project.zip",
-      "sizeBytes": 10811070,
-      "sha256": "2f943941111b5a06ac3722c15e5b7a8baed62f28cdc39b130d41a9a44915968a"
+      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.1/",
+      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.1/gallery.json",
+      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.1/thumbnail.webp",
+      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.1/project.zip",
+      "sizeBytes": 10811046,
+      "sha256": "3ae5db69563c8bc57d7043ce5ec5baebe3fad2726d060f7413e3f2958d4715a3"
     }
   ]
 }
