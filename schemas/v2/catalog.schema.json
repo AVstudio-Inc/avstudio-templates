@@ -1,0 +1,236 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "developer": {
+            "type": "object",
+            "default": {
+              "name": "AVstudio Inc.",
+              "website": "https://avstudio.app"
+            },
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "website": {
+                "type": "string",
+                "pattern": "^https://[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:[.][a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+(?:[/?#][^\\s]*)?$"
+              }
+            },
+            "required": [
+              "name",
+              "website"
+            ],
+            "additionalProperties": false
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "residential",
+              "corporate",
+              "hospitality",
+              "education",
+              "healthcare",
+              "entertainment",
+              "marine",
+              "retail",
+              "other"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "smart-home",
+                "conference-room",
+                "home-cinema",
+                "lighting",
+                "climate",
+                "shades",
+                "audio",
+                "video",
+                "dark",
+                "light",
+                "minimal",
+                "glassmorphism",
+                "animations",
+                "video-background",
+                "custom-elements",
+                "crestron",
+                "autonomic",
+                "q-sys"
+              ]
+            },
+            "uniqueItems": true,
+            "maxItems": 15
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^AVstudio-Inc/[a-z0-9-]+-template$"
+          },
+          "previewUrl": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://[^ /]+/[^ ]+$"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://[^ /]+/[^ ]+$"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://[^ /]+/[^ ]+$"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minExtensionVersion": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+          },
+          "screens": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "phone",
+                    "tablet",
+                    "large"
+                  ]
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8192
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8192
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "fullyAdaptive": {
+            "type": "boolean"
+          },
+          "galleryUrl": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://[^ /]+/[^ ]+$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "developer",
+          "category",
+          "tags",
+          "version",
+          "repository",
+          "previewUrl",
+          "thumbnailUrl",
+          "downloadUrl",
+          "sizeBytes",
+          "sha256",
+          "minExtensionVersion",
+          "screens"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": [
+                "fullyAdaptive"
+              ],
+              "properties": {
+                "fullyAdaptive": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "screens": {
+                  "type": "array",
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "templates"
+  ],
+  "additionalProperties": false
+}

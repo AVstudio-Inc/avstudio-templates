@@ -1,0 +1,89 @@
+name: Publish prepared template
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      record_sha256:
+        type: string
+        required: true
+      registry_ref:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: template-pages-${{ github.repository }}
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag }}
+  RECORD_SHA256: ${{ inputs.record_sha256 }}
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # GitHub requires push access to read unpublished drafts
+    outputs:
+      release_id: ${{ steps.prepare.outputs.release_id }}
+    steps:
+      - name: Require the default branch and pinned tools
+        env:
+          PIN: ${{ inputs.registry_ref }}
+        run: |
+          [[ "$GITHUB_REPOSITORY_OWNER" == AVstudio-Inc && "$GITHUB_REF" == refs/heads/main && "$PIN" =~ ^[a-f0-9]{40}$ ]]
+      - uses: actions/checkout@v6
+        with:
+          repository: AVstudio-Inc/avstudio-templates
+          ref: ${{ inputs.registry_ref }}
+          persist-credentials: false
+      - run: node scripts/check-contract.cjs
+      - id: prepare
+        run: node scripts/publish.cjs stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v4
+        if: inputs.publish
+        with:
+          path: ${{ runner.temp }}/site
+  publish:
+    if: inputs.publish
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: AVstudio-Inc/avstudio-templates
+          ref: ${{ inputs.registry_ref }}
+          persist-credentials: false
+      - run: node scripts/publish.cjs publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: AVstudio-Inc/avstudio-templates
+          ref: ${{ inputs.registry_ref }}
+          persist-credentials: false
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify public preview and gallery
+        run: node scripts/publish.cjs verify

@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "developer": {
+      "type": "object",
+      "default": {
+        "name": "AVstudio Inc.",
+        "website": "https://avstudio.app"
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "website": {
+          "type": "string",
+          "pattern": "^https://[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:[.][a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+(?:[/?#][^\\s]*)?$"
+        }
+      },
+      "required": [
+        "name",
+        "website"
+      ],
+      "additionalProperties": false
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "residential",
+        "corporate",
+        "hospitality",
+        "education",
+        "healthcare",
+        "entertainment",
+        "marine",
+        "retail",
+        "other"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "smart-home",
+          "conference-room",
+          "home-cinema",
+          "lighting",
+          "climate",
+          "shades",
+          "audio",
+          "video",
+          "dark",
+          "light",
+          "minimal",
+          "glassmorphism",
+          "animations",
+          "video-background",
+          "custom-elements",
+          "crestron",
+          "autonomic",
+          "q-sys"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 15
+    },
+    "coverPage": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^pages/([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.]page$"
+    },
+    "screens": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "tablet",
+              "large"
+            ]
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "fullyAdaptive": {
+      "type": "boolean"
+    },
+    "galleryPages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^pages/([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.]page$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "developer",
+    "category",
+    "tags",
+    "coverPage",
+    "screens"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "fullyAdaptive"
+        ],
+        "properties": {
+          "fullyAdaptive": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "screens": {
+            "type": "array",
+            "minItems": 3
+          }
+        }
+      }
+    }
+  ]
+}

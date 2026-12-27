@@ -1,0 +1,46 @@
+name: Sync verified templates
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write verified changes to main
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: catalog-main
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'AVstudio-Inc/avstudio-templates' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node scripts/check-contract.cjs
+      - run: node scripts/sync.cjs
+        id: sync
+        continue-on-error: true
+      - run: |
+          node scripts/check-contract.cjs
+          git diff -- catalog-v2.json
+      - name: Commit verified entries only
+        if: github.event_name == 'schedule' || inputs.apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- catalog-v2.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- catalog-v2.json
+          git commit -m 'Update verified template releases' -- catalog-v2.json
+          gh auth setup-git
+          git push origin HEAD:main
+      - if: steps.sync.outcome == 'failure'
+        run: exit 1

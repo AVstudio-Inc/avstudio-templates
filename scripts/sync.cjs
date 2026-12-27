@@ -1,0 +1,116 @@
+// Read only public data. Never run code from a template.
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+const { hash, merge, read, allowed, newer } = require('./stage.cjs')
+const { fromRelease, checkCatalog } = require('./catalog.cjs')
+const { validate } = require('./contract.cjs')
+async function get(url) {
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) })
+  if (!response.ok) throw Error(url + ' returned ' + response.status)
+  const chunks = []
+  let total = 0
+  for await (const chunk of response.body) {
+    total += chunk.length
+    assert(total <= 32 * 1024 * 1024, 'Oversized public response')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
+}
+async function inspect(id, previous, load = get, expected) {
+  assert(allowed.includes(id))
+  const repo = 'AVstudio-Inc/' + id + '-template'
+  const root = 'https://avstudio-inc.github.io/' + id + '-template/'
+  const { version, checks } = JSON.parse(await load(root + 'current.json'))
+  assert(/^\d+\.\d+\.\d+$/.test(version))
+  if (expected) assert.equal(version, expected)
+  if (previous && !newer(version, previous.version)) return previous
+  const tag = 'v' + version
+  const api = 'https://api.github.com/repos/' + repo
+  const getFile = async (file) => {
+    const bytes = await load(root + tag + '/' + file)
+    assert.equal(hash(bytes), checks[file], file + ' mismatch')
+    return bytes
+  }
+  const record = await getFile('release.json')
+  const release = JSON.parse(record)
+  validate(require('../schemas/v1/release.schema.json'), release)
+  assert.equal(release.id, id)
+  assert.equal(release.version, version)
+  const published = JSON.parse(await load(api + '/releases/tags/' + tag))
+  assert(!published.draft && !published.prerelease && published.tag_name === tag)
+  const ref = JSON.parse(await load(api + '/git/ref/tags/' + tag))
+  const target =
+    ref.object.type === 'tag'
+      ? JSON.parse(await load(api + '/git/tags/' + ref.object.sha)).object
+      : ref.object
+  assert.equal(target.type, 'commit')
+  assert.equal(target.sha, release.commit)
+  for (const [name, info] of Object.entries({
+    ...release.files,
+    'release.json': { sizeBytes: record.length, sha256: hash(record) },
+  })) {
+    const asset = published.assets.find((a) => a.name === name)
+    assert(
+      asset &&
+        asset.state === 'uploaded' &&
+        asset.size === info.sizeBytes &&
+        asset.digest === 'sha256:' + info.sha256,
+      'Invalid public asset ' + name,
+    )
+  }
+  const author = JSON.parse(
+    await load(
+      'https://raw.githubusercontent.com/' + repo + '/' + release.commit + '/template.json',
+    ),
+  )
+  const entry = fromRelease(author, release)
+  assert.equal(hash(await getFile('thumbnail.webp')), release.files['thumbnail.webp'].sha256)
+  assert((await getFile('index.html')).includes('data-av-template-preview'))
+  const gallery = JSON.parse(await getFile('gallery.json'))
+  const pages = [...new Set([author.coverPage, ...(author.galleryPages || [])])]
+  assert(
+    gallery.schemaVersion === 1 && gallery.images.length === pages.length * author.screens.length,
+  )
+  assert.equal(gallery.images.filter((i) => i.primary && i.page === author.coverPage).length, 1)
+  for (const [index, page] of pages.entries())
+    for (const value of author.screens) {
+      const screen = typeof value === 'string' ? value : 'specific'
+      const name = 'gallery/' + index + '-' + screen + '.webp'
+      const image = gallery.images.find(
+        (i) => i.page === page && i.screen === screen && i.src === name,
+      )
+      assert(image && (await getFile(name)).toString('ascii', 8, 12) === 'WEBP', 'Invalid ' + name)
+    }
+  return entry
+}
+async function sync(file, load = get) {
+  let catalog = read(file)
+  checkCatalog(catalog)
+  const initial = catalog
+  const errors = []
+  for (const id of allowed) {
+    try {
+      const entry = await inspect(
+        id,
+        catalog.templates.find((t) => t.id === id),
+        load,
+      )
+      catalog = merge(catalog, entry)
+    } catch (e) {
+      errors.push(id + ': ' + e.message)
+    }
+  }
+  if (initial !== catalog) {
+    fs.writeFileSync(file + '.tmp', JSON.stringify(catalog, null, 2) + '\n')
+    fs.renameSync(file + '.tmp', file)
+  }
+  return errors
+}
+module.exports = { inspect, sync, get }
+if (require.main === module)
+  sync('catalog-v2.json').then((errors) => {
+    if (errors.length) {
+      console.error(errors.join('\n'))
+      process.exitCode = 1
+    }
+  })

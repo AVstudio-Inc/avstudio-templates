@@ -1,0 +1,58 @@
+const assert = require('node:assert/strict')
+const {validate: verify} = require('./contract.cjs')
+const compile = schema => value => {
+  try {verify(schema,value); return true} catch {return false}
+}
+for (const name of ['template','catalog','release']) verify(require('../schemas/v1/'+name+'.schema.json'),require('../examples/v1/'+name+'.example.json'))
+verify(require('../schemas/v1/catalog.schema.json'),require('../catalog.json'))
+const schema = require('../schemas/v2/template.schema.json')
+const catalog = require('../schemas/v2/catalog.schema.json')
+const example = require('../examples/v2/template.example.json')
+const listing = require('../examples/v2/catalog.example.json')
+const validate = compile(schema)
+const validateCatalog = compile(catalog)
+for (const [key, rule] of Object.entries(catalog.properties.templates.items.properties)) {
+  if (schema.properties[key]) assert.deepEqual(rule, schema.properties[key], key)
+}
+assert(validateCatalog(require('../catalog-v2.json')))
+assert(verify(require('../schemas/v1/release.schema.json'), require('../examples/v1/release.example.json')))
+function check(changes, accepted) {
+  const input = {...example, ...changes}
+  assert.equal(validate(input), accepted, JSON.stringify(changes))
+  assert.equal(validateCatalog({...listing, templates: [{...listing.templates[0], ...changes}]}), accepted)
+}
+const tags = schema.properties.tags.items.enum
+check({}, true)
+check({name: 'a'.repeat(60), description: 'a'.repeat(200), tags: tags.slice(0,15)}, true)
+check({developer: {name:'Example', website:'https://example.org/team'}}, true)
+for (const invalid of [
+  {name:' '.repeat(3)}, {name:'a'.repeat(61)}, {description:'a'.repeat(201)},
+  {category:'residental'}, {tags:tags.slice(0,16)}, {tags:['lighting','lighting']},
+  {tags:['unknown']}, {developer:undefined}, {developer:{name:'Example'}},
+  {developer:{name:' ',website:'https://example.org'}},
+  ...['http://example.org','https://','https://name@example.org','javascript:alert(1)']
+    .map(website => ({developer:{name:'Example',website}}))
+]) check(invalid,false)
+console.log('Contract examples, catalog, shared fields and boundary checks passed.')
+const {checkCatalog,fromRelease}=require('./catalog.cjs')
+checkCatalog(require('../catalog-v2.json'))
+const entry=fromRelease(example,require('../examples/v1/release.example.json'))
+assert.deepEqual(entry,listing.templates[0])
+assert.throws(()=>checkCatalog({...listing,templates:[entry,{...entry,name:'Duplicate'}]}))
+for(const bad of [{repository:'AVstudio-Inc/other-template'},{downloadUrl:'https://example.invalid/other.zip'}])
+  assert.throws(()=>checkCatalog({...listing,templates:[{...entry,...bad}]}))
+const {matchesScreens}=require('./screens.cjs')
+const size={width:1280,height:752}
+for(const screens of [['phone'],['tablet','large'],[size]])check({screens},true)
+for(const screens of [[],['phone','phone'],['any'],['phone',size],[size,size],[{width:0,height:1}],[{width:1,height:2.1}],[{width:9000,height:1}]])check({screens},false)
+check({fullyAdaptive:true},true)
+check({screens:['phone'],fullyAdaptive:true},false)
+check({tags:['responsive']},false)
+assert(!matchesScreens(entry,{fullyAdaptive:true}))
+assert(matchesScreens({...entry,fullyAdaptive:true},{fullyAdaptive:true}))
+assert(!matchesScreens(entry,{resolution:size}))
+assert(matchesScreens({screens:[size]},{resolution:size}))
+assert(!matchesScreens({screens:[size]},{resolution:{width:752,height:1280}}))
+assert(!matchesScreens({screens:['phone']},{categories:['phone','large']}))
+assert(matchesScreens(entry,{categories:['phone','large']}))
+assert(!matchesScreens({},{fullyAdaptive:true}))
