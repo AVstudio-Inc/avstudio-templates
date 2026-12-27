@@ -15,6 +15,8 @@
         "animations",
         "video-background",
         "custom-elements",
+        "charts",
+        "timers",
         "autonomic"
       ],
       "developer": {
@@ -27,15 +29,15 @@
         "large"
       ],
       "repository": "AVstudio-Inc/ambient-smart-home-template",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "minExtensionVersion": "27.0.74",
-      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.2/",
-      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.2/gallery.json",
-      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.2/thumbnail.webp",
-      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.2/project.zip",
+      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/",
+      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/gallery.json",
+      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/thumbnail.webp",
+      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.3/project.zip",
       "sizeBytes": 10811046,
-      "sha256": "3ba7208ba4c22920041d7fa6f53b6265ebddc82c698b046c904216c47efcf990",
-      "publishedAt": "2026-12-27T13:15:07Z"
+      "sha256": "1cf2e626b7087f359502c7e3f33ac8f4f7ddaa3e376dd4849c3c026808b313b9",
+      "publishedAt": "2026-12-27T13:44:17Z"
     }
   ]
 }
