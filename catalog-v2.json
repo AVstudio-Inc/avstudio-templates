@@ -1,4 +1,40 @@
 {
   "schemaVersion": 2,
-  "templates": []
+  "templates": [
+    {
+      "id": "ambient-smart-home",
+      "name": "Ambient — Smart Home",
+      "description": "Control lighting, shades and climate in three rooms. Explore a cooking timer and temperature history.",
+      "category": "residential",
+      "tags": [
+        "smart-home",
+        "lighting",
+        "climate",
+        "shades",
+        "audio",
+        "animations",
+        "video-background",
+        "custom-elements",
+        "autonomic"
+      ],
+      "developer": {
+        "name": "AVstudio Inc.",
+        "website": "https://avstudio.app"
+      },
+      "screens": [
+        "phone",
+        "tablet",
+        "large"
+      ],
+      "repository": "AVstudio-Inc/ambient-smart-home-template",
+      "version": "1.0.0",
+      "minExtensionVersion": "27.0.74",
+      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/",
+      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/gallery.json",
+      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.0/thumbnail.webp",
+      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.0/project.zip",
+      "sizeBytes": 10811070,
+      "sha256": "2f943941111b5a06ac3722c15e5b7a8baed62f28cdc39b130d41a9a44915968a"
+    }
+  ]
 }
