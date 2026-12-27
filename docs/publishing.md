@@ -2,7 +2,7 @@
 
 [Contract v2](contract-v2.md) · [Registry](../README.md)
 
-This is the proposed workflow for the first pilot. Use AVstudio: 🅰🆅 Prepare Template Release for the local review. Upload is manual. The shared workflow validates the draft, publishes and deploys only when requested.
+This is the proposed workflow for the first pilot. Use AVstudio: 🅰🆅 Prepare Template Release for the local review. The extension can upload after confirmation. Manual draft upload is also supported. The shared workflow validates the draft, publishes and deploys only when requested.
 
 ## 1. Prepare locally in AVstudio
 
@@ -37,7 +37,15 @@ Add the approved template ID to approved.json on the registry main branch. Use o
 
 Enable Actions, allow reusable workflows and the official checkout, upload-pages-artifact and deploy-pages actions. In each template choose **Settings → Pages → GitHub Actions** and allow deployments from main in the github-pages environment. Use default github.io project URLs. Allow the registry Actions bot to push catalog-v2.json on main. Branch protection can block that push. No shared write token is required.
 
-## 4. Prepare a draft after approval
+## 4. Publish the reviewed release
+
+In **AVstudio: 🅰🆅 Prepare Template Release**, choose **Publish to GitHub** after local review. Sign in with GitHub CLI and configure Git push access. Use a clean main branch and a single matching GitHub origin. Check the active account, the public destination, the outgoing history, the commit and the release digest in the confirmation dialog.
+
+Confirming authorizes a fast-forward push if needed, creation or resumption of the matching draft, upload of missing reviewed files and a workflow dispatch with Publish enabled. The extension checks the uploaded sizes and SHA-256 digests. Use **Open GitHub Actions** to monitor the result. A dispatch acknowledgement alone does not establish deployment success.
+
+Cancelling the confirmation makes no remote changes. If a later step fails, the push or draft may already exist. Keep the review open to retry with identical bytes. Check Actions first if dispatch status is uncertain. Existing tags, published versions and conflicting assets block automatic retries.
+
+### Manual alternative
 
 The extension exports four files locally. Only after explicit approval push the clean reviewed main revision, then from the template root use a new version, with OUT pointing at that export.
 
@@ -52,7 +60,7 @@ The site contains current.json plus vX.Y.Z/ with the preview, gallery.json, gall
 
 ## 5. Registry
 
-The registry checks approved sites every 15 minutes and supports **Sync verified templates** on demand (enable Apply to write). It polls the small current.json marker and verifies new versions against public release assets, tag, manifest, index, thumbnail and every gallery frame. Invalid entries keep their previous values. Valid updates are serialized in a single commit. If a push conflicts, rerun. Registry reads use anonymous public endpoints, so allow for caching and API rate limits. Only add IDs once repositories are ready. The first deployment can temporarily report missing Pages in scheduled checks.
+The registry checks approved sites every 15 minutes and supports **Sync verified templates** on demand (enable Apply to write). It polls the small current.json marker and verifies new versions against public release assets, tag, manifest, index, thumbnail and every gallery frame. Invalid entries keep their previous values. Valid updates are serialized in a single commit. If a push conflicts, rerun. Registry reads use anonymous public endpoints, so allow for caching and API rate limits. Only add IDs once repositories are ready. Before the first release a missing Pages marker is expected. A missing marker after publication fails verification.
 
 ## Offline rehearsal
 

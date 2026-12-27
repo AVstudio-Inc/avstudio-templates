@@ -6,7 +6,9 @@ const { fromRelease, checkCatalog } = require('./catalog.cjs')
 const { validate } = require('./contract.cjs')
 async function get(url) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) })
-  if (!response.ok) throw Error(url + ' returned ' + response.status)
+  if (!response.ok) {
+    throw Object.assign(Error(url + ' returned ' + response.status), { status: response.status, url })
+  }
   const chunks = []
   let total = 0
   for await (const chunk of response.body) {
@@ -97,6 +99,19 @@ async function sync(file, load = get) {
       )
       catalog = merge(catalog, entry)
     } catch (e) {
+      const marker = 'https://avstudio-inc.github.io/' + id + '-template/current.json'
+      if (e.status === 404 && e.url === marker && !catalog.templates.some(t => t.id === id)) {
+        try {
+          const releases = JSON.parse(await load('https://api.github.com/repos/AVstudio-Inc/' + id + '-template/releases?per_page=1'))
+          if (Array.isArray(releases) && releases.length === 0) {
+            console.log(id + ': awaiting first release')
+            continue
+          }
+        } catch (err) {
+          errors.push(id + ': ' + err.message)
+          continue
+        }
+      }
       errors.push(id + ': ' + e.message)
     }
   }
