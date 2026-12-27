@@ -8,18 +8,19 @@ const json = file => JSON.parse(fs.readFileSync(file,'utf8'))
 function check(condition, message) {
   if (!condition) throw Error(message)
 }
-function review(project, output) {
+function review(project, output, mode) {
+  const previous = mode === '--previous'
   check(project, 'Usage: node scripts/review.cjs PROJECT [RELEASE_DIRECTORY]')
   const root = path.resolve(project)
   const git = (...args) => execFileSync('git',args,{cwd:root, encoding:'utf8'}).trim()
-  const template = json(path.join(root,'template.json'))
+  const template = require('./catalog.cjs').readAuthor(path.join(root,'template.json'), previous)
   validate(require('../schemas/v2/template.schema.json'), template)
   const {id,name,description,developer,category,tags,coverPage} = template
   const site = new URL(developer.website)
   check(site.protocol === 'https:' && !site.username && !site.password, 'Invalid website')
   console.log(name, '\n'+description, '\n'+developer.name, site.href)
   console.log(category, tags.join(', '), '\nCover:', coverPage)
-  console.log('Screens:', template.screens.map(s=>typeof s==='string'?s:s.width+' × '+s.height).join(', '), template.fullyAdaptive?'(fully adaptive)':'')
+  console.log('Screens:', template.screens.map(s=>typeof s==='string'?s:s.width+' × '+s.height).join(', '))
   const remote = git('remote').split('\n').includes('origin') ? git('remote','get-url','origin') : ''
   if (remote) check(['git@github.com:','https://github.com/'].some(prefix =>
     remote.replace(/[.]git$/, '') === prefix+'AVstudio-Inc/'+id+'-template'), 'Unexpected origin for '+id)
@@ -71,15 +72,16 @@ function review(project, output) {
       } else {
         const gallery=JSON.parse(text('gallery.json'))
         const pages=[...new Set([coverPage,...(template.galleryPages||[])])]
-        const screens=require('./screens.cjs').galleryScreens(template.screens,pages.length,gallery.images.length)
+        const {galleryScreens, publishedScreens}=require('./screens.cjs')
+        const screens=previous ? publishedScreens(template.screens,pages.length,gallery.images) : galleryScreens(template.screens)
         check(gallery.schemaVersion===1 && gallery.images.length===pages.length*screens.length,'Gallery count mismatch')
-        check(gallery.images.filter(i=>i.primary).length===1,'Expected one primary image')
+        check(gallery.images.filter(i=>i.primary).length===(screens.length ? 1 : 0),'Unexpected primary image count')
         for (const [index,page] of pages.entries()) for(const screen of screens){
           const src='gallery/'+index+'-'+screen+'.webp'
           const image=gallery.images.find(i=>i.page===page && i.screen===screen && i.src===src)
           check(image && entries.includes(src),'Missing gallery frame '+src)
           const size=({phone:[390,844],tablet:[1280,752],large:[1920,1080]})[screen] || [template.screens[0].width,template.screens[0].height]
-          check((image.width===size[0] && image.height===size[1]) || (screen==='large' && screens.length===1 && image.width===1280 && image.height===720),'Incorrect dimensions '+src)
+          check((image.width===size[0] && image.height===size[1]) || (previous && screen==='large' && image.width===1280 && image.height===720),'Incorrect dimensions '+src)
           if(image.primary) check(page===coverPage,'Incorrect cover page')
         }
         console.log(gallery.images.length,'gallery images')

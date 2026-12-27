@@ -23,6 +23,8 @@ function check(changes, accepted) {
 }
 const tags = schema.properties.tags.items.enum
 check({}, true)
+check({tags:['smart-home','charts','timers']},true)
+check({tags:['#lighting']},false)
 check({name: 'a'.repeat(60), description: 'a'.repeat(200), tags: tags.slice(0,15)}, true)
 check({developer: {name:'Example', website:'https://example.org/team'}}, true)
 for (const invalid of [
@@ -43,18 +45,26 @@ assert.deepEqual(entry,listing.templates[0])
 assert.throws(()=>checkCatalog({...listing,templates:[entry,{...entry,name:'Duplicate'}]}))
 for(const bad of [{repository:'AVstudio-Inc/other-template'},{downloadUrl:'https://example.invalid/other.zip'}])
   assert.throws(()=>checkCatalog({...listing,templates:[{...entry,...bad}]}))
-const {matchesScreens}=require('./screens.cjs')
+const {matchesScreens,galleryScreens,publishedScreens}=require('./screens.cjs')
+const supported=['phone','tablet','large']
+for (const [input,expected] of [
+  [supported,['tablet','phone']], [['phone','tablet'],['tablet','phone']],
+  [['phone','large'],['phone']], [['tablet','large'],['tablet']],
+  [['phone'],['phone']], [['tablet'],['tablet']], [['large'],[]],
+  [[{width:1024,height:600}],['specific']]
+]) assert.deepEqual(galleryScreens(input),expected)
+assert.deepEqual(publishedScreens(supported,1,[{screen:'tablet'}]),['tablet'])
+assert.deepEqual(publishedScreens(supported,1,supported.map(screen=>({screen}))),supported)
+assert.throws(()=>publishedScreens(['phone'],1,[{screen:'large'}]))
 const size={width:1280,height:752}
 for(const screens of [['phone'],['tablet','large'],[size]])check({screens},true)
 for(const screens of [[],['phone','phone'],['any'],['phone',size],[size,size],[{width:0,height:1}],[{width:1,height:2.1}],[{width:9000,height:1}]])check({screens},false)
-check({fullyAdaptive:true},true)
-check({screens:['phone'],fullyAdaptive:true},false)
 check({tags:['responsive']},false)
-assert(!matchesScreens(entry,{fullyAdaptive:true}))
-assert(matchesScreens({...entry,fullyAdaptive:true},{fullyAdaptive:true}))
 assert(!matchesScreens(entry,{resolution:size}))
 assert(matchesScreens({screens:[size]},{resolution:size}))
 assert(!matchesScreens({screens:[size]},{resolution:{width:752,height:1280}}))
 assert(!matchesScreens({screens:['phone']},{categories:['phone','large']}))
 assert(matchesScreens(entry,{categories:['phone','large']}))
-assert(!matchesScreens({},{fullyAdaptive:true}))
+check({unknownField:true},false)
+assert(matchesScreens(entry,{categories:['phone','tablet','large']}))
+assert(!matchesScreens({},{categories:['phone']}))

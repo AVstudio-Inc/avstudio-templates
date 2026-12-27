@@ -28,7 +28,11 @@ All files use UTF-8 JSON. Each schema defines its required fields and disallows 
 
 ### Author manifest
 
-The [template schema](../schemas/v2/template.schema.json) applies to `template.json` at the repository root. Keep the lowercase slug `id` stable and match the repository name without its final `-template`. Use the category and tag enums in the template schema as the only authoring lists. Select one category and up to 15 distinct tags. Names allow 1–60 characters and descriptions 1–200. Both require visible text. Keep the standalone catalog schema in sync with the contract test.
+The [template schema](../schemas/v2/template.schema.json) applies to `template.json` at the repository root. Keep the lowercase slug `id` stable and match the repository name without its final `-template`. Use the category and tag enums in the template schema as the only authoring lists. Select one category and up to 15 distinct tags. The required `tags` array contains lowercase IDs without a leading #. Copy it unchanged from the release manifest to the catalog. Choose tags for features the project demonstrates, including `charts` for data visualization and `timers` for countdowns. Keep device support in `screens`.
+
+Display tags as clickable labels on each template card. Match tag IDs case-insensitively and treat spaces and hyphens alike. A leading # limits text search to tags. Populate the tag filter from the catalog. Require exact membership for every selected tag and combine these criteria with text, category and screen filters.
+
+Names allow 1–60 characters and descriptions 1–200. Both require visible text. Keep the standalone catalog schema in sync with the contract test.
 
 Write developer.name and developer.website explicitly. New official manifests start with the developer default from the schema. JSON Schema defaults are annotations. Never silently attribute missing third-party metadata to AVstudio Inc. Use an HTTPS website with a domain name. Treat it as an external link and display the destination for review. This field conveys attribution only.
 
@@ -36,7 +40,7 @@ Resolve `coverPage` relative to `AVstudio UI/` and verify exact spelling and cas
 
 ### Screen support
 
-Follow the [screen support plan](screen-support.md). Declare screens as a unique nonempty subset of `["phone", "tablet", "large"]` or exactly one object such as `[{"width":1280,"height":752}]`. Use positive integer CSS pixels up to 8192 per side. Only set fullyAdaptive to true after confirming continuous resizing across all categories. Do not use the responsive tag.
+Follow the [screen support plan](screen-support.md). Declare screens as a unique nonempty subset of `["phone", "tablet", "large"]` or exactly one object such as `[{"width":1280,"height":752}]`. Use positive integer CSS pixels up to 8192 per side. Do not use the responsive tag.
 
 ### Release record
 

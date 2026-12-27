@@ -66,7 +66,7 @@ async function test(root, assets, output) {
     'thumbnail.webp',
     'index.html',
     'gallery.json',
-    read(path.join(site, tag, 'gallery.json')).images[0].src,
+    ...read(path.join(site, tag, 'gallery.json')).images.map(i => i.src),
   ]) {
     await assert.rejects(
       inspect(entry.id, null, (url) =>

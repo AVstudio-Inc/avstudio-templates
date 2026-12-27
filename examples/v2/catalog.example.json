@@ -19,6 +19,8 @@
         "animations",
         "video-background",
         "custom-elements",
+        "charts",
+        "timers",
         "autonomic"
       ],
       "version": "1.0.0",

@@ -34,6 +34,6 @@ See the [screen support plan](docs/screen-support.md) for the v2 authoring, scre
 
 ```sh
 node scripts/screens.cjs --category phone --category tablet
-node scripts/screens.cjs --fully-adaptive
+node scripts/screens.cjs --category phone --category tablet --category large
 node scripts/screens.cjs --resolution 1280x752
 ```

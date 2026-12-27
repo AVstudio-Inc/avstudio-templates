@@ -74,8 +74,8 @@ async function inspect(id, previous, load = get, expected) {
   const gallery = JSON.parse(await getFile('gallery.json'))
   const pages = [...new Set([author.coverPage, ...(author.galleryPages || [])])]
   assert(gallery.schemaVersion === 1 && Array.isArray(gallery.images))
-  const screens = require('./screens.cjs').galleryScreens(author.screens, pages.length, gallery.images.length)
-  assert.equal(gallery.images.filter((i) => i.primary && i.page === author.coverPage).length, 1)
+  const screens = require('./screens.cjs').publishedScreens(author.screens, pages.length, gallery.images)
+  assert.equal(gallery.images.filter((i) => i.primary && i.page === author.coverPage).length, screens.length ? 1 : 0)
   for (const [index, page] of pages.entries())
     for (const screen of screens) {
       const name = 'gallery/' + index + '-' + screen + '.webp'

@@ -83,6 +83,8 @@
                 "animations",
                 "video-background",
                 "custom-elements",
+                "charts",
+                "timers",
                 "crestron",
                 "autonomic",
                 "q-sys"
@@ -177,9 +179,6 @@
               }
             ]
           },
-          "fullyAdaptive": {
-            "type": "boolean"
-          },
           "galleryUrl": {
             "type": "string",
             "minLength": 1,
@@ -203,31 +202,7 @@
           "minExtensionVersion",
           "screens"
         ],
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "if": {
-              "type": "object",
-              "required": [
-                "fullyAdaptive"
-              ],
-              "properties": {
-                "fullyAdaptive": {
-                  "const": true
-                }
-              }
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "screens": {
-                  "type": "array",
-                  "minItems": 3
-                }
-              }
-            }
-          }
-        ]
+        "additionalProperties": false
       },
       "uniqueItems": true
     }

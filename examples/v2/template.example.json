@@ -17,6 +17,8 @@
     "animations",
     "video-background",
     "custom-elements",
+    "charts",
+    "timers",
     "autonomic"
   ],
   "coverPage": "pages/living-room/living-room.page",

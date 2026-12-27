@@ -111,7 +111,7 @@ async function main() {
     const prevSource = path.join(tmp, 'previous-source')
     checkout(before.commit, prevSource)
     const digest = hash(await get(old.previewUrl + 'release.json'))
-    stage(prevSource, dir, site, repo, 'v' + old.version, digest)
+    stage(prevSource, dir, site, repo, 'v' + old.version, digest, true)
   }
   checkout(record.commit, source)
   const entry = stage(source, assets, site, repo, tag, expected)

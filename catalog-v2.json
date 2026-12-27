@@ -26,7 +26,6 @@
         "tablet",
         "large"
       ],
-      "fullyAdaptive": true,
       "repository": "AVstudio-Inc/ambient-smart-home-template",
       "version": "1.0.2",
       "minExtensionVersion": "27.0.74",

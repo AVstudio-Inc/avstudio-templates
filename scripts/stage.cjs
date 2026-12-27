@@ -9,7 +9,7 @@ const read = (file) => JSON.parse(fs.readFileSync(file))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const newer = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0
 const allowed = require('../approved.json')
-function stage(root, assets, site, repository, tag, expected) {
+function stage(root, assets, site, repository, tag, expected, previous = false) {
   const listing = run('git', ['-C', root, 'ls-files', '-s', '-z'], {
     encoding: 'utf8',
     maxBuffer: 8 * 1024 ** 2,
@@ -21,7 +21,7 @@ function stage(root, assets, site, repository, tag, expected) {
       .every((row) => /^100(644|755) /.test(row)),
     'Links and submodules not allowed',
   )
-  const author = read(path.join(root, 'template.json'))
+  const author = require('./catalog.cjs').readAuthor(path.join(root, 'template.json'), previous)
   const record = fs.readFileSync(path.join(assets, 'release.json'))
   assert.equal(hash(record), expected, 'Reviewed release.json changed')
   const release = JSON.parse(record)
@@ -37,7 +37,7 @@ function stage(root, assets, site, repository, tag, expected) {
   fs.mkdirSync(site, { recursive: true })
   // Validate archive paths before reading individual ZIP entries.
   run('python3', [path.join(__dirname, 'archive.py'), assets, dest, root])
-  run(process.execPath, [path.join(__dirname, 'review.cjs'), root, assets], { stdio: 'inherit' })
+  run(process.execPath, [path.join(__dirname, 'review.cjs'), root, assets, ...(previous ? ['--previous'] : [])], { stdio: 'inherit' })
   for (const name of ['release.json', 'thumbnail.webp'])
     fs.copyFileSync(path.join(assets, name), path.join(dest, name))
   const gallery = read(path.join(dest, 'gallery.json'))
