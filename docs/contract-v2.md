@@ -56,6 +56,8 @@ Keep required empty directories and built custom elements in the project archive
 
 The [catalog schema](../schemas/v2/catalog.schema.json) applies to [catalog-v2.json](../catalog-v2.json). Publish at most one current stable release per ID. An empty array is valid. Read author metadata from the tagged manifest. The version, byte count and SHA-256 digest refer to the downloadable project archive. Use the explicit release asset URL ending in `/releases/download/vX.Y.Z/project.zip`. Use version-specific preview and thumbnail URLs from the verified deployment.
 
+The registry sets `publishedAt` from the verified GitHub Release `published_at` for the exact tag. Store the UTC timestamp as `YYYY-MM-DDTHH:mm:ssZ`. The field is optional for older catalog entries. It belongs only in the catalog. A refresh, a Pages rebuild or a repository commit must preserve it. Display the UTC date as Updated next to the version.
+
 Validate URLs with an HTTPS URL parser and check approved hosts, repository ownership and paths separately from schema validation. Reject duplicate IDs, mismatched tags and missing files. Example URLs, zero hashes, commit IDs and sizes in the fixtures are illustrative. Never register the fixtures.
 
 ## Installing safely

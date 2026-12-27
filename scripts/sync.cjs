@@ -25,7 +25,7 @@ async function inspect(id, previous, load = get, expected) {
   const { version, checks } = JSON.parse(await load(root + 'current.json'))
   assert(/^\d+\.\d+\.\d+$/.test(version))
   if (expected) assert.equal(version, expected)
-  if (previous && !newer(version, previous.version)) return previous
+  if (previous && !newer(version, previous.version) && (version !== previous.version || previous.publishedAt)) return previous
   const tag = 'v' + version
   const api = 'https://api.github.com/repos/' + repo
   const getFile = async (file) => {
@@ -66,17 +66,18 @@ async function inspect(id, previous, load = get, expected) {
     ),
   )
   const entry = fromRelease(author, release)
+  assert(Number.isFinite(Date.parse(published.published_at)), 'Missing release date')
+  entry.publishedAt = published.published_at
+  checkCatalog({schemaVersion: 2, templates: [entry]})
   assert.equal(hash(await getFile('thumbnail.webp')), release.files['thumbnail.webp'].sha256)
   assert((await getFile('index.html')).includes('data-av-template-preview'))
   const gallery = JSON.parse(await getFile('gallery.json'))
   const pages = [...new Set([author.coverPage, ...(author.galleryPages || [])])]
-  assert(
-    gallery.schemaVersion === 1 && gallery.images.length === pages.length * author.screens.length,
-  )
+  assert(gallery.schemaVersion === 1 && Array.isArray(gallery.images))
+  const screens = require('./screens.cjs').galleryScreens(author.screens, pages.length, gallery.images.length)
   assert.equal(gallery.images.filter((i) => i.primary && i.page === author.coverPage).length, 1)
   for (const [index, page] of pages.entries())
-    for (const value of author.screens) {
-      const screen = typeof value === 'string' ? value : 'specific'
+    for (const screen of screens) {
       const name = 'gallery/' + index + '-' + screen + '.webp'
       const image = gallery.images.find(
         (i) => i.page === page && i.screen === screen && i.src === name,

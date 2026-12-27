@@ -61,9 +61,16 @@ function merge(catalog, entry) {
   checkCatalog(catalog)
   const previous = catalog.templates.find((t) => t.id === entry.id)
   if (previous && !newer(entry.version, previous.version)) {
-    if (entry.version === previous.version)
-      assert.deepEqual(entry, previous, 'Published version changed')
-    return catalog
+    if (entry.version !== previous.version) return catalog
+    // A verified release can supply the missing date once without changing other fields.
+    const { publishedAt, ...fields } = entry
+    const { publishedAt: existing, ...prior } = previous
+    assert.deepEqual(fields, prior, 'Published version changed')
+    if (!publishedAt) return catalog
+    if (existing) {
+      assert.equal(publishedAt, existing, 'Published date changed')
+      return catalog
+    }
   }
   const templates = catalog.templates
     .filter((t) => t.id !== entry.id)

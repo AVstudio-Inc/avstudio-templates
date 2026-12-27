@@ -116,6 +116,7 @@ async function main() {
   checkout(record.commit, source)
   const entry = stage(source, assets, site, repo, tag, expected)
   if (old?.version === record.version) {
+    if (old.publishedAt) entry.publishedAt = release.published_at
     assert.deepEqual(old, entry)
     assert.equal(hash(await get(old.previewUrl + 'release.json')), expected)
   }

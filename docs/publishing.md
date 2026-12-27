@@ -65,3 +65,7 @@ The registry checks approved sites every 15 minutes and supports **Sync verified
 ## Offline rehearsal
 
 Run `node scripts/rehearse.cjs PROJECT RELEASE_DIRECTORY EMPTY_OUTPUT_DIRECTORY` with Node 20+, Git, Python 3 and unzip. It reads the clean local commit and real release files, stages Pages under the output directory and simulates public responses to test synchronization. No remote calls or changes to the real catalog. Inspect the staged files before enabling GitHub. This does not validate remote permissions or GitHub hosting.
+
+## Release date
+
+The scheduled sync copies GitHub's publication time into `publishedAt` after verifying the release. It can backfill an older listing once if all other fields match. Check the date and version together after sync. No new template ZIP or manual date entry is required.

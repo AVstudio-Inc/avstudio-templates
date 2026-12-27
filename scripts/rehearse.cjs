@@ -25,6 +25,7 @@ async function test(root, assets, output) {
       return Buffer.from(
         JSON.stringify({
           tag_name: tag,
+          published_at: '2026-12-27T12:35:00Z',
           draft: false,
           prerelease: false,
           assets: [...Object.keys(release.files), 'release.json'].map((name) => {
@@ -43,7 +44,10 @@ async function test(root, assets, output) {
   fs.writeFileSync(catalog, JSON.stringify({ schemaVersion: 2, templates: [] }))
   assert.deepEqual(await sync(catalog, mock), [])
   const first = read(catalog)
-  assert.deepEqual(first.templates, [entry])
+  assert.deepEqual(first.templates, [{...entry, publishedAt: '2026-12-27T12:35:00Z'}])
+  fs.writeFileSync(catalog, JSON.stringify({schemaVersion: 2, templates: [entry]}))
+  assert.deepEqual(await sync(catalog, mock), [])
+  assert.deepEqual(read(catalog), first)
   assert.deepEqual(await sync(catalog, mock), [])
   assert.deepEqual(read(catalog), first)
   const newer = merge(first, {
@@ -62,7 +66,7 @@ async function test(root, assets, output) {
     'thumbnail.webp',
     'index.html',
     'gallery.json',
-    'gallery/0-' + (typeof entry.screens[0] === 'string' ? entry.screens[0] : 'specific') + '.webp',
+    read(path.join(site, tag, 'gallery.json')).images[0].src,
   ]) {
     await assert.rejects(
       inspect(entry.id, null, (url) =>

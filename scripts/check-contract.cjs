@@ -37,6 +37,8 @@ console.log('Contract examples, catalog, shared fields and boundary checks passe
 const {checkCatalog,fromRelease}=require('./catalog.cjs')
 checkCatalog(require('../catalog-v2.json'))
 const entry=fromRelease(example,require('../examples/v1/release.example.json'))
+assert(validateCatalog({schemaVersion:2,templates:[{...entry,publishedAt:'2026-12-27T12:39:29Z'}]}))
+assert(!validateCatalog({schemaVersion:2,templates:[{...entry,publishedAt:'yesterday'}]}))
 assert.deepEqual(entry,listing.templates[0])
 assert.throws(()=>checkCatalog({...listing,templates:[entry,{...entry,name:'Duplicate'}]}))
 for(const bad of [{repository:'AVstudio-Inc/other-template'},{downloadUrl:'https://example.invalid/other.zip'}])

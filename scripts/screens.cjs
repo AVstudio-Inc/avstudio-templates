@@ -9,7 +9,16 @@ function matchesScreens(entry, {categories=[], resolution, fullyAdaptive=false}=
   if (fullyAdaptive && !(entry.fullyAdaptive===true && ['phone','tablet','large'].every(s=>screens.includes(s)))) return false
   return categories.every(s=>screens.includes(s))
 }
-module.exports={matchesScreens}
+// Older releases include every screen. New releases capture only the preferred one.
+function galleryScreens(screens, pageCount, imageCount) {
+  const ids = screens.map(s => typeof s === 'string' ? s : 'specific')
+  if (imageCount === pageCount) {
+    return [ids.includes('tablet') ? 'tablet' : ids.includes('large') ? 'large' : ids[0]]
+  }
+  if (imageCount !== pageCount * ids.length) throw Error('Gallery count mismatch')
+  return ids
+}
+module.exports={matchesScreens, galleryScreens}
 
 if (require.main === module) {
   const {values} = require('node:util').parseArgs({options:{

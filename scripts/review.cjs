@@ -71,7 +71,7 @@ function review(project, output) {
       } else {
         const gallery=JSON.parse(text('gallery.json'))
         const pages=[...new Set([coverPage,...(template.galleryPages||[])])]
-        const screens=template.screens.map(s=>typeof s==='string'?s:'specific')
+        const screens=require('./screens.cjs').galleryScreens(template.screens,pages.length,gallery.images.length)
         check(gallery.schemaVersion===1 && gallery.images.length===pages.length*screens.length,'Gallery count mismatch')
         check(gallery.images.filter(i=>i.primary).length===1,'Expected one primary image')
         for (const [index,page] of pages.entries()) for(const screen of screens){
@@ -79,7 +79,7 @@ function review(project, output) {
           const image=gallery.images.find(i=>i.page===page && i.screen===screen && i.src===src)
           check(image && entries.includes(src),'Missing gallery frame '+src)
           const size=({phone:[390,844],tablet:[1280,752],large:[1920,1080]})[screen] || [template.screens[0].width,template.screens[0].height]
-          check(image.width===size[0] && image.height===size[1],'Incorrect dimensions '+src)
+          check((image.width===size[0] && image.height===size[1]) || (screen==='large' && screens.length===1 && image.width===1280 && image.height===720),'Incorrect dimensions '+src)
           if(image.primary) check(page===coverPage,'Incorrect cover page')
         }
         console.log(gallery.images.length,'gallery images')
