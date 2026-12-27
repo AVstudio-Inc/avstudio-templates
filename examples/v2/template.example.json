@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "ambient-smart-home",
-  "name": "Ambient — Smart Home",
+  "name": "Ambient Smart Home",
   "description": "Control lighting, shades and climate in three rooms. Explore a cooking timer and temperature history.",
   "developer": {
     "name": "AVstudio Inc.",
