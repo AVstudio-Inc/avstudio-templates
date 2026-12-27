@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "smart-home",
+  "name": "Smart Home",
+  "description": "Control lighting, shades and climate in three rooms. Explore a cooking timer and temperature history.",
+  "category": "residential",
+  "tags": [
+    "lighting",
+    "climate",
+    "responsive"
+  ],
+  "coverPage": "pages/living-room/living-room.page"
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "smart-home",
+      "name": "Smart Home",
+      "description": "Control lighting, shades and climate in three rooms. Explore a cooking timer and temperature history.",
+      "category": "residential",
+      "tags": [
+        "lighting",
+        "climate",
+        "responsive"
+      ],
+      "version": "1.0.0",
+      "repository": "AVstudio-Inc/smart-home-template",
+      "previewUrl": "https://example.invalid/smart-home/v1.0.0/",
+      "thumbnailUrl": "https://example.invalid/smart-home/v1.0.0/thumbnail.webp",
+      "downloadUrl": "https://example.invalid/releases/download/v1.0.0/project.zip",
+      "sizeBytes": 123456,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}
