@@ -28,7 +28,7 @@ if (require.main === module) {
   const {values} = require('node:util').parseArgs({options:{
     category:{type:'string',multiple:true,default:[]},
     resolution:{type:'string'},
-    catalog:{type:'string',default:require('node:path').join(__dirname,'../catalog-v2.json')}
+    catalog:{type:'string',default:require('node:path').join(__dirname,'../catalog-topics.json')}
   }})
   const categories=values.category
   if (categories.some(c=>!['phone','tablet','large'].includes(c))) throw Error('Expected phone, tablet or large')

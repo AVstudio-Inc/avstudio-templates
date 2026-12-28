@@ -92,7 +92,7 @@ async function main() {
   assert.equal(mode, 'stage')
   const registry = JSON.parse(
     await get(
-      'https://raw.githubusercontent.com/AVstudio-Inc/avstudio-templates/main/catalog-v2.json',
+      'https://raw.githubusercontent.com/AVstudio-Inc/avstudio-templates/main/catalog-topics.json',
     ),
   )
   require('./catalog.cjs').checkCatalog(registry)
@@ -117,7 +117,7 @@ async function main() {
   const entry = stage(source, assets, site, repo, tag, expected)
   if (old?.version === record.version) {
     if (old.publishedAt) entry.publishedAt = release.published_at
-    assert.deepEqual(old, entry)
+    assert.deepEqual(old, { ...entry, tags: old.tags })
     assert.equal(hash(await get(old.previewUrl + 'release.json')), expected)
   }
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'release_id=' + release.id + '\n')

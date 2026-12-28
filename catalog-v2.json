@@ -6,19 +6,7 @@
       "name": "Ambient Smart Home",
       "description": "Control lighting, shades and climate in three rooms. Explore a cooking timer and temperature history.",
       "category": "residential",
-      "tags": [
-        "smart-home",
-        "lighting",
-        "climate",
-        "shades",
-        "audio",
-        "animations",
-        "video-background",
-        "custom-elements",
-        "charts",
-        "timers",
-        "autonomic"
-      ],
+      "tags": [],
       "developer": {
         "name": "AVstudio Inc.",
         "website": "https://avstudio.app"
@@ -44,14 +32,7 @@
       "name": "Bright Conference Room",
       "description": "Route seven sources to three displays, dial a sample contact and explore camera presets in a light conference room interface with Crestron controls.",
       "category": "corporate",
-      "tags": [
-        "conference-room",
-        "light",
-        "audio",
-        "video",
-        "crestron",
-        "timers"
-      ],
+      "tags": [],
       "developer": {
         "name": "AVstudio Inc.",
         "website": "https://avstudio.app"

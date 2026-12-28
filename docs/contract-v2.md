@@ -1,6 +1,6 @@
 # AVstudio template contract v2
 
-Manifest and catalog use schemaVersion 2. Release records retain version 1. For a v1 project, confirm the developer and HTTPS website, select allowed tags and category, and explicitly save as v2. Keep v1 public readers on catalog.json during migration. Stage the new catalog separately as catalog-v2.json. No implicit attribution.
+Manifest and catalog use schemaVersion 2. Release records retain version 1. For a v1 project, confirm the developer and HTTPS website, select a category, and explicitly save as v2. Keep v1 public readers on catalog.json during migration. Use catalog-topics.json for current clients. No implicit attribution.
 
 [Registry](../README.md) · [Schemas](../schemas/v2/) · [Examples](../examples/v2/) · [Publication guide](publishing.md)
 
@@ -28,7 +28,7 @@ All files use UTF-8 JSON. Each schema defines its required fields and disallows 
 
 ### Author manifest
 
-The [template schema](../schemas/v2/template.schema.json) applies to `template.json` at the repository root. Keep the lowercase slug `id` stable and match the repository name without its final `-template`. Use the category and tag enums in the template schema as the only authoring lists. Select one category and up to 15 distinct tags. The required `tags` array contains lowercase IDs without a leading #. Copy it unchanged from the release manifest to the catalog. Choose tags for features the project demonstrates, including `charts` for data visualization and `timers` for countdowns. Keep device support in `screens`.
+The [template schema](../schemas/v2/template.schema.json) applies to `template.json` at the repository root. Keep the lowercase slug `id` stable and match the repository name without its final `-template`. Choose one category and declare supported screens. Omit the tags field. Manage tags under GitHub About → Topics. Synchronization reads Topics on every pass, excludes avstudio and avstudio-template, and keeps the last verified entry if a request fails. Removing all non-system Topics clears the tags. Released manifests with legacy tags remain readable. Topic edits require no release.
 
 Display tags as clickable labels on each template card. Match tag IDs case-insensitively and treat spaces and hyphens alike. A leading # limits text search to tags. Populate the tag filter from the catalog. Require exact membership for every selected tag and combine these criteria with text, category and screen filters.
 
@@ -58,7 +58,7 @@ Keep required empty directories and built custom elements in the project archive
 
 ### Catalog
 
-The [catalog schema](../schemas/v2/catalog.schema.json) applies to [catalog-v2.json](../catalog-v2.json). Publish at most one current stable release per ID. An empty array is valid. Read author metadata from the tagged manifest. The version, byte count and SHA-256 digest refer to the downloadable project archive. Use the explicit release asset URL ending in `/releases/download/vX.Y.Z/project.zip`. Use version-specific preview and thumbnail URLs from the verified deployment.
+The [catalog schema](../schemas/v2/catalog.schema.json) applies to [catalog-topics.json](../catalog-topics.json). Publish at most one current stable release per ID. An empty array is valid. Read author metadata from the tagged manifest and tags from GitHub Topics. Generate catalog-v2.json with empty tag arrays for older clients. The version, byte count and SHA-256 digest refer to the downloadable project archive. Use the explicit release asset URL ending in `/releases/download/vX.Y.Z/project.zip`. Use version-specific preview and thumbnail URLs from the verified deployment.
 
 The registry sets `publishedAt` from the verified GitHub Release `published_at` for the exact tag. Store the UTC timestamp as `YYYY-MM-DDTHH:mm:ssZ`. The field is optional for older catalog entries. It belongs only in the catalog. A refresh, a Pages rebuild or a repository commit must preserve it. Display the UTC date as Updated next to the version.
 

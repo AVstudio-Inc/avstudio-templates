@@ -18,6 +18,14 @@ async function test(root, assets, output) {
   const api = 'https://api.github.com/repos/' + repo
   const pages = entry.previewUrl.slice(0, -tag.length - 1)
   const mock = async (url) => {
+    if (url === api + '/topics') return Buffer.from(JSON.stringify({names:['avstudio-template']}))
+    for (const other of require('../approved.json')) {
+      if (other === entry.id) continue
+      if (url === 'https://avstudio-inc.github.io/' + other + '-template/current.json')
+        throw Object.assign(Error('No release in fixture'), {status:404, url})
+      if (url === 'https://api.github.com/repos/AVstudio-Inc/' + other + '-template/releases?per_page=1')
+        return Buffer.from('[]')
+    }
     if (url.startsWith(pages)) return fs.readFileSync(path.join(site, url.slice(pages.length)))
     if (url === api + '/git/ref/tags/' + tag)
       return Buffer.from(JSON.stringify({ object: { type: 'commit', sha: release.commit } }))

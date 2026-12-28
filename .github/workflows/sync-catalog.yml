@@ -24,22 +24,23 @@ jobs:
           ref: main
           persist-credentials: false
       - run: node scripts/check-contract.cjs
+      - run: node --test scripts/topics.test.cjs
       - run: node scripts/sync.cjs
         id: sync
         continue-on-error: true
       - run: |
           node scripts/check-contract.cjs
-          git diff -- catalog-v2.json
+          git diff -- catalog-v2.json catalog-topics.json
       - name: Commit verified entries only
         if: github.event_name == 'schedule' || inputs.apply
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- catalog-v2.json; then exit 0; fi
+          if git diff --quiet -- catalog-v2.json catalog-topics.json; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- catalog-v2.json
-          git commit -m 'Update verified template releases' -- catalog-v2.json
+          git add -- catalog-v2.json catalog-topics.json
+          git commit -m 'Update verified template releases' -- catalog-v2.json catalog-topics.json
           gh auth setup-git
           git push origin HEAD:main
       - if: steps.sync.outcome == 'failure'

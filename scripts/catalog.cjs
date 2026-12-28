@@ -13,11 +13,11 @@ function checkCatalog(data) {
     if(previewUrl!==base||thumbnailUrl!==base+'thumbnail.webp'||downloadUrl!=='https://github.com/'+repository+'/releases/download/v'+version+'/project.zip')throw Error('Release URL mismatch for '+id)
   }
 }
-function fromRelease(author,release) {
+function fromRelease(author,release,tags=[]) {
   validate(require('../schemas/v2/template.schema.json'),author)
   validate(require('../schemas/v1/release.schema.json'),release)
   if(release.id!==author.id)throw Error('Template ID mismatch')
-  const {id,name,description,category,tags,developer,screens}=author
+  const {id,name,description,category,developer,screens}=author
   const {version,extensionVersion}=release
   const repository='AVstudio-Inc/'+id+'-template'
   const previewUrl='https://avstudio-inc.github.io/'+id+'-template/v'+version+'/'
@@ -30,6 +30,7 @@ function fromRelease(author,release) {
 function readAuthor(file, previous) {
   const author=JSON.parse(require('node:fs').readFileSync(file,'utf8'))
   if (previous) {
+    delete author.tags
     const fields=require('../schemas/v2/template.schema.json').properties
     for (const [key,value] of Object.entries(author))
       if (typeof value==='boolean' && !Object.hasOwn(fields,key)) delete author[key]

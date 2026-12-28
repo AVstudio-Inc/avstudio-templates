@@ -18,6 +18,14 @@ async function get(url) {
   }
   return Buffer.concat(chunks)
 }
+async function topics(repo, load) {
+  const { names } = JSON.parse(await load('https://api.github.com/repos/' + repo + '/topics'))
+  assert(Array.isArray(names) && names.length <= 20 && names.every(
+    name => typeof name === 'string' && /^[a-z0-9-]{1,50}$/.test(name)
+  ), 'Invalid GitHub Topics response')
+  return [...new Set(names)].filter(name => !['avstudio', 'avstudio-template'].includes(name)).sort()
+}
+
 async function inspect(id, previous, load = get, expected) {
   assert(allowed.includes(id))
   const repo = 'AVstudio-Inc/' + id + '-template'
@@ -25,7 +33,10 @@ async function inspect(id, previous, load = get, expected) {
   const { version, checks } = JSON.parse(await load(root + 'current.json'))
   assert(/^\d+\.\d+\.\d+$/.test(version))
   if (expected) assert.equal(version, expected)
-  if (previous && !newer(version, previous.version) && (version !== previous.version || previous.publishedAt)) return previous
+  if (previous && !newer(version, previous.version)) {
+    if (version !== previous.version) return previous
+    if (previous.publishedAt) return { ...previous, tags: await topics(repo, load) }
+  }
   const tag = 'v' + version
   const api = 'https://api.github.com/repos/' + repo
   const getFile = async (file) => {
@@ -65,7 +76,9 @@ async function inspect(id, previous, load = get, expected) {
       'https://raw.githubusercontent.com/' + repo + '/' + release.commit + '/template.json',
     ),
   )
-  const entry = fromRelease(author, release)
+  // Historical release manifests included tags. Only GitHub Topics feed the catalog.
+  delete author.tags
+  const entry = fromRelease(author, release, await topics(repo, load))
   assert(Number.isFinite(Date.parse(published.published_at)), 'Missing release date')
   entry.publishedAt = published.published_at
   checkCatalog({schemaVersion: 2, templates: [entry]})
@@ -122,9 +135,16 @@ async function sync(file, load = get) {
   }
   return errors
 }
-module.exports = { inspect, sync, get }
+// Older clients reject the entire catalog on encountering a single unfamiliar tag.
+function legacyCatalog(catalog) {
+  return { ...catalog, templates: catalog.templates.map(entry => ({ ...entry, tags: [] })) }
+}
+module.exports = { inspect, sync, get, topics, legacyCatalog }
 if (require.main === module)
-  sync('catalog-v2.json').then((errors) => {
+  sync('catalog-topics.json').then((errors) => {
+    const legacy = legacyCatalog(read('catalog-topics.json'))
+    checkCatalog(legacy)
+    fs.writeFileSync('catalog-v2.json', JSON.stringify(legacy, null, 2) + '\n')
     if (errors.length) {
       console.error(errors.join('\n'))
       process.exitCode = 1

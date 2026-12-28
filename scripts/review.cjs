@@ -15,11 +15,11 @@ function review(project, output, mode) {
   const git = (...args) => execFileSync('git',args,{cwd:root, encoding:'utf8'}).trim()
   const template = require('./catalog.cjs').readAuthor(path.join(root,'template.json'), previous)
   validate(require('../schemas/v2/template.schema.json'), template)
-  const {id,name,description,developer,category,tags,coverPage} = template
+  const {id,name,description,developer,category,coverPage} = template
   const site = new URL(developer.website)
   check(site.protocol === 'https:' && !site.username && !site.password, 'Invalid website')
   console.log(name, '\n'+description, '\n'+developer.name, site.href)
-  console.log(category, tags.join(', '), '\nCover:', coverPage)
+  console.log(category, '\nCover:', coverPage)
   console.log('Screens:', template.screens.map(s=>typeof s==='string'?s:s.width+' × '+s.height).join(', '))
   const remote = git('remote').split('\n').includes('origin') ? git('remote','get-url','origin') : ''
   if (remote) check(['git@github.com:','https://github.com/'].some(prefix =>

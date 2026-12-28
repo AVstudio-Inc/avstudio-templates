@@ -8,19 +8,6 @@
     "website": "https://avstudio.app"
   },
   "category": "residential",
-  "tags": [
-    "smart-home",
-    "lighting",
-    "climate",
-    "shades",
-    "audio",
-    "animations",
-    "video-background",
-    "custom-elements",
-    "charts",
-    "timers",
-    "autonomic"
-  ],
   "coverPage": "pages/living-room/living-room.page",
   "screens": [
     "phone",

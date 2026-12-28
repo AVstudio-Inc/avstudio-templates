@@ -15,7 +15,7 @@ Package the editable sources separately from the production build. Serve the ext
 Build completion stops at review. No Git push, tag, draft, upload or deployment occurs during preparation. Keep the source commit local until the author approves public exposure.
 
 1. Show the repository, commit, version, changes, build log, warnings and failures. Block publication on errors or missing artifacts.
-2. Display the catalog card with the actual thumbnail, developer name and website, description, category and tags. List the archive contents, sizes and hashes.
+2. Display the catalog card with the actual thumbnail, developer name and website, description and category. Review Topics under About on GitHub. The registry synchronizes them independently of releases. List the archive contents, sizes and hashes.
 3. Open the extracted production preview on localhost under its nested path. Test room navigation, a control, mobile layout and offline demo behavior. Check the editable project separately in a clean folder.
 4. Export the reviewed folder or go back to edit. Only an explicit publish action authorizes a transfer. Cancelling leaves everything local. Invalidate approval if the destination, version, source revision, working tree or any reviewed file changes.
 
@@ -35,7 +35,7 @@ The first project check works before commit. The second requires a clean checkou
 
 Add the approved template ID to approved.json on the registry main branch. Use only public AVstudio-Inc repositories named ID-template. Commit and push the registry first. Copy examples/v2/publish.yml into the template as .github/workflows/publish.yml, replacing **both** REGISTRY_SHA values with the same full reviewed registry commit. Commit before preparing the release. Keep this pin up to date.
 
-Enable Actions, allow reusable workflows and the official checkout, upload-pages-artifact and deploy-pages actions. In each template choose **Settings → Pages → GitHub Actions** and allow deployments from main in the github-pages environment. Use default github.io project URLs. Allow the registry Actions bot to push catalog-v2.json on main. Branch protection can block that push. No shared write token is required.
+Enable Actions, allow reusable workflows and the official checkout, upload-pages-artifact and deploy-pages actions. In each template choose **Settings → Pages → GitHub Actions** and allow deployments from main in the github-pages environment. Use default github.io project URLs. Allow the registry Actions bot to push catalog-topics.json and catalog-v2.json on main. Branch protection can block that push. No shared write token is required.
 
 ## 4. Publish the reviewed release
 

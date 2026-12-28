@@ -2,7 +2,7 @@
 
 The public registry for editable AVstudio projects. Each template has its own GitHub repository, release history and interactive preview. This repository defines how the AVstudio website and VS Code extension discover those releases.
 
-**Publishing** — The [operator guide](docs/publishing.md) covers the shared workflow, Pages and automatic updates to [catalog v2](catalog-v2.json). Examples are test data. The v1 catalog remains separate.
+**Publishing** — The [operator guide](docs/publishing.md) covers the shared workflow, Pages and automatic updates to [the catalog](catalog-topics.json). Manage tags in GitHub About → Topics. The sync job also generates catalog-v2.json for older clients. Examples are test data. The v1 catalog remains separate.
 
 ## Contract v2
 
