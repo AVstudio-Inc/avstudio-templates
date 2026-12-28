@@ -38,6 +38,38 @@
       "sizeBytes": 10811046,
       "sha256": "1cf2e626b7087f359502c7e3f33ac8f4f7ddaa3e376dd4849c3c026808b313b9",
       "publishedAt": "2026-12-27T13:44:17Z"
+    },
+    {
+      "id": "bright-conference-room",
+      "name": "Bright Conference Room",
+      "description": "Route seven sources to three displays, dial a sample contact and explore camera presets in a light conference room interface with Crestron controls.",
+      "category": "corporate",
+      "tags": [
+        "conference-room",
+        "light",
+        "audio",
+        "video",
+        "crestron",
+        "timers"
+      ],
+      "developer": {
+        "name": "AVstudio Inc.",
+        "website": "https://avstudio.app"
+      },
+      "screens": [
+        "tablet",
+        "large"
+      ],
+      "repository": "AVstudio-Inc/bright-conference-room-template",
+      "version": "1.0.0",
+      "minExtensionVersion": "27.0.75",
+      "previewUrl": "https://avstudio-inc.github.io/bright-conference-room-template/v1.0.0/",
+      "galleryUrl": "https://avstudio-inc.github.io/bright-conference-room-template/v1.0.0/gallery.json",
+      "thumbnailUrl": "https://avstudio-inc.github.io/bright-conference-room-template/v1.0.0/thumbnail.webp",
+      "downloadUrl": "https://github.com/AVstudio-Inc/bright-conference-room-template/releases/download/v1.0.0/project.zip",
+      "sizeBytes": 1643320,
+      "sha256": "798315db57d73b2aa112e182635025be108a83aea0b7939a076ccb787dbdcc70",
+      "publishedAt": "2026-12-28T15:22:47Z"
     }
   ]
 }
