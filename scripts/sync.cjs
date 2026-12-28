@@ -5,7 +5,11 @@ const { hash, merge, read, allowed, newer } = require('./stage.cjs')
 const { fromRelease, checkCatalog } = require('./catalog.cjs')
 const { validate } = require('./contract.cjs')
 async function get(url) {
-  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) })
+  // The runner shares the anonymous GitHub API quota. Never send auth to Pages or raw content.
+  const headers = { 'User-Agent': 'AVstudio-catalog-sync' }
+  if (process.env.GH_TOKEN && new URL(url).origin === 'https://api.github.com')
+    headers.Authorization = 'Bearer ' + process.env.GH_TOKEN
+  const response = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(30000) })
   if (!response.ok) {
     throw Object.assign(Error(url + ' returned ' + response.status), { status: response.status, url })
   }

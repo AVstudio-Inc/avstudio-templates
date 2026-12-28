@@ -27,6 +27,8 @@ jobs:
       - run: node --test scripts/topics.test.cjs
       - run: node scripts/sync.cjs
         id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
         continue-on-error: true
       - run: |
           node scripts/check-contract.cjs
