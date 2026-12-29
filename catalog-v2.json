@@ -17,15 +17,15 @@
         "large"
       ],
       "repository": "AVstudio-Inc/ambient-smart-home-template",
-      "version": "1.0.3",
-      "minExtensionVersion": "27.0.74",
-      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/",
-      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/gallery.json",
-      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.0.3/thumbnail.webp",
-      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.0.3/project.zip",
-      "sizeBytes": 10811046,
-      "sha256": "1cf2e626b7087f359502c7e3f33ac8f4f7ddaa3e376dd4849c3c026808b313b9",
-      "publishedAt": "2026-12-27T13:44:17Z"
+      "version": "1.1.0",
+      "minExtensionVersion": "27.0.76",
+      "previewUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.1.0/",
+      "galleryUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.1.0/gallery.json",
+      "thumbnailUrl": "https://avstudio-inc.github.io/ambient-smart-home-template/v1.1.0/thumbnail.webp",
+      "downloadUrl": "https://github.com/AVstudio-Inc/ambient-smart-home-template/releases/download/v1.1.0/project.zip",
+      "sizeBytes": 10938192,
+      "sha256": "60fc6e413e9d1cf352e0c7826d0c081d71beeb5aaed7837acf5c579977251c76",
+      "publishedAt": "2026-12-29T22:29:05Z"
     },
     {
       "id": "bright-conference-room",
